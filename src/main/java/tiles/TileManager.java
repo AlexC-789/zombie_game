@@ -31,11 +31,11 @@ public class TileManager {
         try {
             tile[0] = new Tile();
             tile[0].image = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/grass01.png")));
+            tile[0].collision = false;
 
             tile[1] = new Tile();
             tile[1].image = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/wall.png")));
             tile[1].collision = true;
-
 
         }catch(IOException e) {
             e.printStackTrace();
@@ -68,7 +68,6 @@ public class TileManager {
             }
             br.close();
         }catch(Exception e) {
-
         }
     }
 
@@ -90,7 +89,6 @@ public class TileManager {
                 x = 0;
                 y += (int)gp.tileSize;
             }
-
         }
     }
 }

@@ -23,24 +23,29 @@ public class GamePanel extends JPanel implements Runnable {
     public final int screenWidth = (int)(tileSize * maxScreenCol); // 1920 pixels
     public final int screenHeight = (int)(tileSize * maxScreenRow); // 1080 pixels
 
-
-    Thread gameThread;
-    KeyHandler keyH = new KeyHandler();
+    public Thread gameThread;
+    public UI ui = new UI(this);
+    Sound sound = new Sound();
+    KeyHandler keyH = new KeyHandler(this);
     TileManager tileM = new TileManager(this);
     public CollisionChecker cChecker = new CollisionChecker(this);
-
     List<Zombie> zombies = new ArrayList<>();
     WordLoader wordLoader;
     int spawnTimer = 0;
     final int spawnInterval = 120;
     int level = 1;
 
+    //GAME STATES
+    public int gameState;
+    public final int titleState = 0;
+    public final int playState = 1;
+    public final int playerIDState = 2;
+
+
     public GamePanel() {
         try {
             wordLoader = new WordLoader("/text.txt");
-
         } catch (Exception e) {
-
         }
 
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -48,13 +53,17 @@ public class GamePanel extends JPanel implements Runnable {
         this.addKeyListener(keyH);
         this.setFocusable(true);
 
-        spawnZombie();
+        setupGame();
     }
 
-    private void spawnZombie() {
+    public void spawnZombie() {
         String word = wordLoader.getWordByDifficulty(level);
         int y = 40 + (int) (Math.random() * (screenHeight - 2.5*tileSize));
         zombies.add(new Zombie(this, keyH, word, (int) screenWidth, y));
+    }
+
+    public void setupGame() {
+        gameState = titleState;
     }
 
     public void startGameThread() {
@@ -62,11 +71,8 @@ public class GamePanel extends JPanel implements Runnable {
         gameThread.start();
     }
 
-
-
     @Override
     public void run() {
-
         double drawInterval = 1000000000 / 60; // 60 FPS
         double delta = 0;
         long lastTime = System.nanoTime();
@@ -79,9 +85,9 @@ public class GamePanel extends JPanel implements Runnable {
             lastTime = currentTime;
 
             if (delta >= 1) {
-                //update
+                //UPDATE
                 update();
-                //draw screen
+                //DRAW SCREEN
                 repaint();
                 delta--;
             }
@@ -89,6 +95,11 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void update() {
+
+        if (gameState != playState) {
+            return;
+        }
+
         spawnTimer++;
         if (spawnTimer >= spawnInterval) {
             spawnZombie();
@@ -101,6 +112,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             if (keyH.typedWord.equalsIgnoreCase(z.getWord())) {
                 iterator.remove(); // zombie dies
+                playSE(0);
                 keyH.typedWord = ""; // reset typed word
             }
 
@@ -112,26 +124,38 @@ public class GamePanel extends JPanel implements Runnable {
 
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
-
         Graphics2D g2 = (Graphics2D) g;
 
-
-        tileM.draw(g2);
-
-        g2.fillRect((int)tileSize*5, (int)(tileSize*7.5), (int)tileSize*6, (int)tileSize);
-        g2.setColor(Color.gray);
-        g2.fillRect((int)tileSize*5+5, (int)(tileSize*7.5)+5, (int)tileSize*6-10, (int)tileSize-10);
-        g2.setColor(Color.white);
-        Font textFont = new Font("f", Font.BOLD, (int)tileSize-20);
-        g2.setFont(textFont);
-        g2.drawString(keyH.typedWord, (int)tileSize*5+10, (int)(tileSize*8.25));
-
-        for (Zombie z : zombies) {
-            z.draw(g2);
+        //TITLE SCREEN
+        if (gameState == titleState) {
+            ui.draw(g2);
         }
+        else if (gameState == playerIDState) {
+            ui.draw(g2);
+        }
+        else if (gameState == playState) {
+            tileM.draw(g2);
 
+            for (Zombie z : zombies) {
+                z.draw(g2);
+            }
+
+            g2.fillRect((int)tileSize*5, (int)(tileSize*7.5), (int)tileSize*6, (int)tileSize);
+            g2.setColor(Color.gray);
+            g2.fillRect((int)tileSize*5+5, (int)(tileSize*7.5)+5, (int)tileSize*6-10, (int)tileSize-10);
+            g2.setColor(Color.white);
+            Font textFont = new Font("f", Font.BOLD, (int)tileSize-20);
+            g2.setFont(textFont);
+            g2.drawString(keyH.typedWord, (int)tileSize*5+10, (int)(tileSize*8.25));
+
+            ui.draw(g2);
+        }
         g2.dispose();
     }
+
+    public void playSE(int i) {
+        sound.setFile(i);
+        sound.play();
+    }
+
 }
-
-

@@ -54,13 +54,13 @@ public class Zombie extends Entity {
 
     public void update() {
         x -= speed*0.5;
-
         collisionOn = false;
         gp.cChecker.checkTile(this);
 
-        //TODO: Make player return to main menu, lose screen
-        if (collisionOn == true) {
-            System.out.print("You lost");
+        // END SCREEN
+        if (x <= 0) {
+            gp.ui.gameFinished = true; // not needed
+            gp.gameThread = null;
         }
 
         spriteCounter++;
@@ -71,23 +71,33 @@ public class Zombie extends Entity {
 
     }
 
-    Font font = new Font("font", Font.BOLD, 20);
+    Font font = new Font("Agency FB", Font.BOLD, 20);
 
     public void draw(Graphics2D g2) {
         if (zombieAnimations[spriteNum] != null) {
             g2.drawImage(zombieAnimations[spriteNum], x, y, width, height, null);
-            g2.setColor(Color.BLACK);
+            // Draw word box above zombie
             g2.setFont(font);
-            g2.drawString(word, x+15, y-10);
+            int wordWidth = g2.getFontMetrics().stringWidth(word);
+            int boxWidth = wordWidth + 20;
+            int boxHeight = 30;
+            int boxX = x + (width - boxWidth) / 2;
+            int boxY = y - 40;
+            
+            // Draw dark grey box
+            g2.setColor(new Color(60, 60, 60));
+            g2.fillRect(boxX, boxY, boxWidth, boxHeight);
+            
+            // Draw lighter grey edges
+            g2.setColor(new Color(120, 120, 120));
+            g2.drawRect(boxX, boxY, boxWidth, boxHeight);
+            g2.setColor(Color.white);
+            g2.setFont(font);
+            g2.drawString(word, boxX+10, boxY+20);
         } else {
             g2.setColor(Color.RED);
             g2.drawString("Image not loaded!", x, y);
         }
-
-
-
-
-
     }
 
     public String getWord() { return word; }
